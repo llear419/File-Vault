@@ -6,7 +6,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
   const [location] = useLocation();
 
   const navItems = [
-    { href: "/", label: "Photos", icon: Image },
+    { href: "/", label: "Home", icon: Image },
     { href: "/drive-x", label: "Drive X", icon: HardDrive },
   ];
 
@@ -17,7 +17,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
         <div className="p-6">
           <h1 className="text-2xl font-bold flex items-center gap-2 text-primary">
             <LayoutGrid className="w-8 h-8" />
-            <span>Nexus</span>
+            <span>flyingstudio22</span>
           </h1>
         </div>
         
@@ -53,7 +53,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
       <main className="flex-1 flex flex-col h-full overflow-hidden relative">
         {/* Mobile Header */}
         <div className="md:hidden h-16 border-b border-border flex items-center justify-between px-4 bg-card">
-          <h1 className="text-lg font-bold text-primary">Nexus</h1>
+          <h1 className="text-lg font-bold text-primary">flyingstudio22</h1>
           <div className="flex gap-4">
              {navItems.map((item) => (
                 <Link key={item.href} href={item.href} className={cn(
