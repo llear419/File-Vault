@@ -18,11 +18,9 @@ export function FileUploadZone({ category, compact = false }: FileUploadZoneProp
     });
   }, [uploadFile, category]);
 
-  const { getRootProps, getInputProps, isDragActive } = useDropzone({ 
+    const { getRootProps, getInputProps, isDragActive } = useDropzone({ 
     onDrop,
-    accept: category === 'photo' 
-      ? { 'image/*': ['.png', '.jpg', '.jpeg', '.gif', '.webp'] }
-      : undefined 
+    accept: undefined 
   });
 
   if (compact) {

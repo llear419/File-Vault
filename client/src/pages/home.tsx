@@ -37,7 +37,7 @@ export default function Home() {
         <div className="container mx-auto max-w-7xl px-4 py-8 md:px-8 space-y-12 animate-enter relative z-10">
           <header className="flex flex-col md:flex-row md:items-center justify-between gap-4 py-20">
             <div className="text-center md:text-left w-full">
-              <h1 className="text-5xl md:text-7xl font-display font-bold tracking-tight text-white drop-shadow-lg">
+              <h1 className="text-5xl md:text-7xl font-display font-bold tracking-tight drop-shadow-lg text-gradient">
                 FlyingStudio22
               </h1>
               <p className="text-white/80 mt-4 text-xl md:text-2xl font-light">

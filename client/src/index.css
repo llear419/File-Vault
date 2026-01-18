@@ -8,37 +8,11 @@
   --font-body: 'DM Sans', sans-serif;
   --font-display: 'Space Grotesk', sans-serif;
 
-  /* Clean, Minimal Palette with Deep Blue/Slate tones */
-  --background: 220 20% 97%;
-  --foreground: 222 47% 11%;
-  
-  --primary: 221 83% 53%;
-  --primary-foreground: 210 40% 98%;
-  
-  --secondary: 210 20% 96%;
-  --secondary-foreground: 222 47% 11%;
-  
-  --muted: 210 20% 90%;
-  --muted-foreground: 215 16% 47%;
-  
-  --accent: 262 83% 58%;
-  --accent-foreground: 210 40% 98%;
-  
-  --destructive: 0 84% 60%;
-  --destructive-foreground: 210 40% 98%;
-
-  --border: 214 32% 91%;
-  --input: 214 32% 91%;
-  --ring: 221 83% 53%;
-
-  --radius: 0.75rem;
-}
-
-.dark {
-  --background: 224 30% 10%;
+  /* Dark grey almost black background */
+  --background: 222 15% 10%;
   --foreground: 210 40% 98%;
   
-  --primary: 217 91% 60%;
+  --primary: 180 100% 45%; /* Teal base */
   --primary-foreground: 222 47% 11%;
   
   --secondary: 217 24% 18%;
@@ -47,15 +21,22 @@
   --muted: 217 24% 18%;
   --muted-foreground: 215 20% 65%;
   
-  --accent: 263 70% 50%;
+  --accent: 30 100% 55%; /* Bright orange base */
   --accent-foreground: 210 40% 98%;
   
   --destructive: 0 62% 30%;
   --destructive-foreground: 210 40% 98%;
-  
+
   --border: 217 24% 18%;
   --input: 217 24% 18%;
-  --ring: 224 76% 48%;
+  --ring: 180 100% 45%;
+
+  --radius: 0.75rem;
+}
+
+.dark {
+  --background: 222 15% 8%;
+  --foreground: 210 40% 98%;
 }
 
 @layer base {
@@ -66,17 +47,17 @@
 
   h1, h2, h3, h4, h5, h6 {
     font-family: var(--font-display);
-    @apply font-bold tracking-tight text-foreground;
+    @apply font-bold tracking-tight;
   }
 }
 
 @layer utilities {
-  .glass-panel {
-    @apply bg-background/80 backdrop-blur-xl border border-white/20 shadow-xl;
+  .text-gradient {
+    @apply bg-clip-text text-transparent bg-gradient-to-r from-[#00ced1] to-[#ff8c00];
   }
-  
-  .dark .glass-panel {
-    @apply bg-background/60 border-white/10;
+
+  .glass-panel {
+    @apply bg-background/60 backdrop-blur-xl border border-white/10 shadow-xl;
   }
   
   .animate-enter {

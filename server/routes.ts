@@ -70,7 +70,7 @@ export async function registerRoutes(
   // Download a file
   app.get(api.files.download.path, async (req, res) => {
     try {
-      const id = parseInt(req.params.id);
+      const id = parseInt(req.params.id as string);
       const file = await storage.getFile(id);
 
       if (!file) {
@@ -93,7 +93,7 @@ export async function registerRoutes(
   // Delete a file
   app.delete(api.files.delete.path, async (req, res) => {
     try {
-      const id = parseInt(req.params.id);
+      const id = parseInt(req.params.id as string);
       const file = await storage.getFile(id);
 
       if (!file) {
