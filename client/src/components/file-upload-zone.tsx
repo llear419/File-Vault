@@ -5,7 +5,7 @@ import { cn } from '@/lib/utils';
 import { useUploadFile } from '@/hooks/use-files';
 
 interface FileUploadZoneProps {
-  category: 'photo' | 'document';
+  category: 'document';
   compact?: boolean;
 }
 
@@ -67,7 +67,7 @@ export function FileUploadZone({ category, compact = false }: FileUploadZoneProp
         )}
       </div>
       <h3 className="text-lg font-semibold text-foreground mb-1">
-        {isPending ? "Uploading..." : (isDragActive ? "Drop files now" : `Upload ${category === 'photo' ? 'Photos' : 'Files'}`)}
+        {isPending ? "Uploading..." : (isDragActive ? "Drop files now" : `Upload Files`)}
       </h3>
       <p className="text-sm text-muted-foreground max-w-xs">
         Drag & drop files here, or click to select from your computer
