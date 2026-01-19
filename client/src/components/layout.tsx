@@ -1,6 +1,7 @@
 import { Link, useLocation } from "wouter";
 import { cn } from "@/lib/utils";
 import { Image, HardDrive, LayoutGrid } from "lucide-react";
+import { Button } from "@/components/ui/button";
 
 export function Layout({ children }: { children: React.ReactNode }) {
   const [location] = useLocation();
@@ -38,14 +39,18 @@ export function Layout({ children }: { children: React.ReactNode }) {
           })}
         </nav>
 
-        <div className="p-6 border-t border-border">
-          <div className="bg-muted/50 rounded-xl p-4">
-            <p className="text-xs font-semibold text-muted-foreground uppercase mb-2">Storage</p>
-            <div className="h-2 w-full bg-border rounded-full overflow-hidden">
-              <div className="h-full bg-primary w-[45%]" />
-            </div>
-            <p className="text-xs text-muted-foreground mt-2">45 GB of 100 GB used</p>
-          </div>
+        <div className="p-6 border-t border-border flex justify-center">
+          <Button 
+            size="icon" 
+            variant="ghost" 
+            className="w-12 h-12 rounded-full hover:bg-primary/10 transition-all active:scale-90"
+            onClick={() => {
+              const audio = new Audio('/fart.mp3');
+              audio.play();
+            }}
+          >
+            <div className="w-6 h-6 rounded-full bg-gradient-to-r from-[#00ced1] to-[#ff8c00] opacity-50" />
+          </Button>
         </div>
       </aside>
 
