@@ -129,7 +129,20 @@ export async function registerRoutes(
         size: stats.size,
         category: 'document'
       });
-      console.log('Seeded database with sample file');
+    }
+
+    // Seed gallery image
+    const gatewayPath = path.join(UPLOADS_DIR, 'gateway2000.png');
+    if (fs.existsSync(gatewayPath)) {
+      const stats = fs.statSync(gatewayPath);
+      await storage.createFile({
+        fileName: 'gateway2000.png',
+        originalName: 'Gateway 2000.png',
+        mimeType: 'image/png',
+        size: stats.size,
+        category: 'photo'
+      });
+      console.log('Seeded database with sample files');
     }
   }
 

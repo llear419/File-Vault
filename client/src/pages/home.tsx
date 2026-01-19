@@ -4,13 +4,14 @@ import { useFiles } from "@/hooks/use-files";
 import { Skeleton } from "@/components/ui/skeleton";
 import { api, buildUrl } from "@shared/routes";
 import { useMemo } from "react";
+import { SiDiscord } from "react-icons/si";
+import { Button } from "@/components/ui/button";
 
 export default function Home() {
   const { data: photos, isLoading, error } = useFiles('photo');
 
   const backgroundPhoto = useMemo(() => {
     if (!photos || photos.length === 0) return null;
-    // Pick the most recent photo
     const latest = [...photos].sort((a, b) => 
       new Date(b.createdAt || 0).getTime() - new Date(a.createdAt || 0).getTime()
     )[0];
@@ -34,38 +35,56 @@ export default function Home() {
           <div className="absolute inset-0 bg-black/60 backdrop-blur-[2px]" />
         </div>
 
-        <div className="container mx-auto max-w-7xl px-4 py-8 md:px-8 space-y-12 animate-enter relative z-10">
-          <header className="flex flex-col md:flex-row md:items-center justify-between gap-4 py-20">
-            <div className="text-center md:text-left w-full">
-              <h1 className="text-5xl md:text-7xl font-display font-bold tracking-tight drop-shadow-lg text-gradient">
+        <div className="container mx-auto max-w-7xl px-4 py-8 md:px-8 space-y-24 animate-enter relative z-10">
+          <header className="flex flex-col md:flex-row md:items-center justify-between gap-4 py-32">
+            <div className="text-center md:text-left w-full space-y-6">
+              <h1 className="text-5xl md:text-8xl font-display font-bold tracking-tight drop-shadow-lg text-gradient">
                 FlyingStudio22
               </h1>
-              <p className="text-white/80 mt-4 text-xl md:text-2xl font-light">
-                Elevating your digital creative studio experience.
+              <p className="text-white/80 text-xl md:text-3xl font-light max-w-2xl mx-auto md:mx-0">
+                What if the real Epstein files are the friends we made along the way.
               </p>
             </div>
           </header>
 
-          <div className="max-w-4xl mx-auto">
-            {/* Gallery Grid */}
+          {/* Discord Profile Card Section */}
+          <section className="max-w-2xl mx-auto md:mx-0">
+            <div className="bg-[#5865F2]/10 backdrop-blur-md rounded-3xl p-8 border border-[#5865F2]/30 shadow-2xl flex flex-col md:flex-row items-center gap-6">
+              <div className="w-24 h-24 rounded-full bg-[#5865F2] flex items-center justify-center text-white text-4xl shadow-lg">
+                <SiDiscord />
+              </div>
+              <div className="flex-1 text-center md:text-left">
+                <h3 className="text-white text-2xl font-bold">Discord Profile</h3>
+                <p className="text-white/60 mb-4">Connect to display your identity</p>
+                <Button className="bg-[#5865F2] hover:bg-[#4752C4] text-white rounded-xl px-8">
+                  Connect Discord
+                </Button>
+              </div>
+            </div>
+          </section>
+
+          {/* Gallery Section - Pushed further down */}
+          <div className="max-w-5xl mx-auto pt-20 pb-32">
             <section className="min-h-[400px]">
-              <div className="bg-white/5 backdrop-blur-sm rounded-3xl p-8 border border-white/10">
-                <h2 className="text-white text-2xl font-bold mb-8 text-center">Gallery</h2>
+              <div className="bg-white/5 backdrop-blur-sm rounded-3xl p-10 border border-white/10 shadow-inner">
+                <h2 className="text-white text-3xl font-bold mb-10 text-center tracking-widest uppercase opacity-80">
+                  Curated Gallery
+                </h2>
                 {isLoading ? (
-                  <div className="grid grid-cols-2 md:grid-cols-3 gap-6">
+                  <div className="grid grid-cols-2 md:grid-cols-3 gap-8">
                     {[...Array(6)].map((_, i) => (
                       <Skeleton key={i} className="aspect-square rounded-2xl bg-white/10" />
                     ))}
                   </div>
                 ) : error ? (
-                  <div className="text-red-300 bg-red-500/20 p-4 rounded-xl border border-red-500/50">
-                    Failed to load photos. Please try again later.
+                  <div className="text-red-300 bg-red-500/20 p-6 rounded-xl border border-red-500/50">
+                    Failed to load gallery.
                   </div>
                 ) : photos && photos.length > 0 ? (
                   <PhotoGrid photos={photos} />
                 ) : (
-                  <div className="text-center py-20 text-white/50 border border-dashed border-white/20 rounded-2xl">
-                    No photos found in the gallery.
+                  <div className="text-center py-24 text-white/30 border border-dashed border-white/10 rounded-2xl">
+                    Gallery is currently empty.
                   </div>
                 )}
               </div>
