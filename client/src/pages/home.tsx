@@ -98,7 +98,7 @@ export default function Home() {
                   ) : (
                     <Button 
                       className="bg-[#5865F2] hover:bg-[#4752C4] text-white rounded-xl px-8"
-                      onClick={() => window.open("/api/auth/discord", "_blank")}
+                      onClick={() => window.location.href = "/api/auth/discord"}
                     >
                       Connect Discord
                     </Button>
