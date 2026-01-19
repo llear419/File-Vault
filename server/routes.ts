@@ -8,22 +8,27 @@ import path from "path";
 import fs from "fs";
 import express from "express";
 
-// Path configuration - use env vars to allow user to specify their local drive paths
-// Fallback to local 'uploads' for Replit environment
+// Path configuration for Kamatera Hosting
+// On Kamatera (Linux VPS), you'll likely use standard Linux paths or external mounts
+// Fallback to local 'uploads' for development/Replit environment
 const DRIVE_X_PATH = process.env.DRIVE_X_PATH || path.join(process.cwd(), "uploads", "DriveX");
 const GALLERY_PATH = process.env.GALLERY_PATH || path.join(process.cwd(), "uploads", "Gallery");
-
-// Ensure directories exist for the fallback case
-[DRIVE_X_PATH, GALLERY_PATH].forEach(dir => {
-  if (!fs.existsSync(dir)) {
-    fs.mkdirSync(dir, { recursive: true });
-  }
-});
 
 // Helper to get correct directory for a category
 const getDirForCategory = (category: string) => {
   return category === 'photo' ? GALLERY_PATH : DRIVE_X_PATH;
 };
+
+// Ensure directories exist
+[DRIVE_X_PATH, GALLERY_PATH].forEach(dir => {
+  if (!fs.existsSync(dir)) {
+    try {
+      fs.mkdirSync(dir, { recursive: true });
+    } catch (e) {
+      console.error(`Warning: Could not create directory ${dir}. Ensure the path is correct and accessible.`);
+    }
+  }
+});
 
 // Configure multer for file storage - although uploads are disabled, we keep the config for consistency
 const storageConfig = multer.diskStorage({

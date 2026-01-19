@@ -49,9 +49,12 @@ This pattern enables type-safe API contracts between client and server.
 - Production: Client built with Vite to `dist/public/`, server bundled with esbuild to `dist/index.cjs`
 - Server dependencies are selectively bundled to optimize cold start times
 
-## External Dependencies
-
-### Database
+### Kamatera Hosting Configuration
+When deploying to Kamatera:
+1. Set `DRIVE_X_PATH` environment variable to the directory containing your DriveX documents (e.g., `/mnt/storage/DriveX`).
+2. Set `GALLERY_PATH` environment variable to the directory containing your Gallery photos (e.g., `/mnt/storage/Gallery`).
+3. Ensure the service user has read permissions for these directories.
+4. The application will serve files directly from these paths.
 - **PostgreSQL**: Primary database (requires `DATABASE_URL` environment variable)
 - **Drizzle ORM**: Type-safe database queries and schema management
 - **connect-pg-simple**: PostgreSQL session store (available but session auth not currently implemented)
