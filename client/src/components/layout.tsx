@@ -25,10 +25,10 @@ export function Layout({ children }: { children: React.ReactNode | ((props: { tr
           clearTimeout(warningTimerRef.current);
         }
         
-        // Hide message after 30 seconds and reset count
+        // Hide message after 5 seconds and reset count
         warningTimerRef.current = setTimeout(() => {
           setShowWarning(false);
-        }, 30000);
+        }, 5000);
         
         return 0; // Reset for next 10 clicks
       }
