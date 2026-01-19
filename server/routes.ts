@@ -8,26 +8,37 @@ import path from "path";
 import fs from "fs";
 import express from "express";
 
-// Ensure uploads directory exists
-const UPLOADS_DIR = path.join(process.cwd(), "uploads");
-if (!fs.existsSync(UPLOADS_DIR)) {
-  fs.mkdirSync(UPLOADS_DIR, { recursive: true });
-}
+// Path configuration - use env vars to allow user to specify their local drive paths
+// Fallback to local 'uploads' for Replit environment
+const DRIVE_X_PATH = process.env.DRIVE_X_PATH || path.join(process.cwd(), "uploads", "DriveX");
+const GALLERY_PATH = process.env.GALLERY_PATH || path.join(process.cwd(), "uploads", "Gallery");
 
-// Configure multer for file storage
-const upload = multer({
-  storage: multer.diskStorage({
-    destination: (req, file, cb) => {
-      cb(null, UPLOADS_DIR);
-    },
-    filename: (req, file, cb) => {
-      const uniqueSuffix = Date.now() + '-' + Math.round(Math.random() * 1E9);
-      cb(null, uniqueSuffix + '-' + file.originalname);
-    }
-  }),
-  limits: {
-    fileSize: 50 * 1024 * 1024 // 50MB limit
+// Ensure directories exist for the fallback case
+[DRIVE_X_PATH, GALLERY_PATH].forEach(dir => {
+  if (!fs.existsSync(dir)) {
+    fs.mkdirSync(dir, { recursive: true });
   }
+});
+
+// Helper to get correct directory for a category
+const getDirForCategory = (category: string) => {
+  return category === 'photo' ? GALLERY_PATH : DRIVE_X_PATH;
+};
+
+// Configure multer for file storage - although uploads are disabled, we keep the config for consistency
+const storageConfig = multer.diskStorage({
+  destination: (req, file, cb) => {
+    const category = req.body.category || 'document';
+    cb(null, getDirForCategory(category));
+  },
+  filename: (req, file, cb) => {
+    const uniqueSuffix = Date.now() + '-' + Math.round(Math.random() * 1E9);
+    cb(null, uniqueSuffix + '-' + file.originalname);
+  }
+});
+const upload = multer({ 
+  storage: storageConfig,
+  limits: { fileSize: 50 * 1024 * 1024 }
 });
 
 export async function registerRoutes(
@@ -42,7 +53,7 @@ export async function registerRoutes(
     res.json(files);
   });
 
-  // Upload a file - Restricted to local requests or specific admin logic (simplified for now: disabled)
+  // Upload a file - Disabled but keeping logic for when user runs locally
   app.post(api.files.upload.path, upload.single('file'), async (req, res) => {
     return res.status(403).json({ message: "Uploads are disabled on this instance. Please sync files locally on the server host." });
   });
@@ -57,7 +68,8 @@ export async function registerRoutes(
         return res.status(404).json({ message: "File not found" });
       }
 
-      const filePath = path.join(UPLOADS_DIR, file.fileName);
+      const categoryDir = getDirForCategory(file.category);
+      const filePath = path.join(categoryDir, file.fileName);
       
       if (!fs.existsSync(filePath)) {
         return res.status(404).json({ message: "Physical file not found" });
@@ -80,11 +92,10 @@ export async function registerRoutes(
         return res.status(404).json({ message: "File not found" });
       }
 
-      // Remove from DB
       await storage.deleteFile(id);
 
-      // Remove from filesystem
-      const filePath = path.join(UPLOADS_DIR, file.fileName);
+      const categoryDir = getDirForCategory(file.category);
+      const filePath = path.join(categoryDir, file.fileName);
       if (fs.existsSync(filePath)) {
         fs.unlinkSync(filePath);
       }
@@ -96,23 +107,11 @@ export async function registerRoutes(
     }
   });
 
-  // Seed database with sample file if empty
+  // Seed database with sample files if empty
   const existingFiles = await storage.getFiles();
   if (existingFiles.length === 0) {
-    const sampleFilePath = path.join(UPLOADS_DIR, 'sample.txt');
-    if (fs.existsSync(sampleFilePath)) {
-      const stats = fs.statSync(sampleFilePath);
-      await storage.createFile({
-        fileName: 'sample.txt',
-        originalName: 'Welcome Guide.txt',
-        mimeType: 'text/plain',
-        size: stats.size,
-        category: 'document'
-      });
-    }
-
-    // Seed gallery image
-    const gatewayPath = path.join(UPLOADS_DIR, 'gateway2000.png');
+    // Seed gallery image if it exists in Gallery path
+    const gatewayPath = path.join(GALLERY_PATH, 'gateway2000.png');
     if (fs.existsSync(gatewayPath)) {
       const stats = fs.statSync(gatewayPath);
       await storage.createFile({
@@ -122,7 +121,7 @@ export async function registerRoutes(
         size: stats.size,
         category: 'photo'
       });
-      console.log('Seeded database with sample files');
+      console.log('Seeded database with gallery file');
     }
   }
 
