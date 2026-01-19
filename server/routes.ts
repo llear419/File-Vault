@@ -77,7 +77,7 @@ export async function registerRoutes(
           callbackURL: "/api/auth/discord/callback",
           scope: ["identify"],
         },
-        async (accessToken, refreshToken, profile, done) => {
+        async (accessToken: string, refreshToken: string, profile: any, done: any) => {
           try {
             let user = await storage.getUserByDiscordId(profile.id);
             if (!user) {
