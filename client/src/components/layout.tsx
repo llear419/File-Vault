@@ -6,6 +6,11 @@ import { Button } from "@/components/ui/button";
 export function Layout({ children }: { children: React.ReactNode }) {
   const [location] = useLocation();
 
+  const playClick = () => {
+    const audio = new Audio('/click.mp3');
+    audio.play().catch(e => console.error("Error playing sound:", e));
+  };
+
   const navItems = [
     { href: "/", label: "Home", icon: Image },
     { href: "/drive-x", label: "Drive X", icon: HardDrive },
@@ -32,7 +37,11 @@ export function Layout({ children }: { children: React.ReactNode }) {
           {navItems.map((item) => {
             const isActive = location === item.href;
             return (
-              <Link key={item.href} href={item.href} className={cn(
+              <Link 
+                key={item.href} 
+                href={item.href} 
+                onClick={playClick}
+                className={cn(
                 "flex items-center gap-3 px-4 py-3 rounded-xl font-medium transition-all duration-200",
                 isActive 
                   ? "bg-primary/10 text-primary shadow-sm" 
@@ -75,7 +84,11 @@ export function Layout({ children }: { children: React.ReactNode }) {
           </h1>
           <div className="flex gap-4">
              {navItems.map((item) => (
-                <Link key={item.href} href={item.href} className={cn(
+                <Link 
+                  key={item.href} 
+                  href={item.href} 
+                  onClick={playClick}
+                  className={cn(
                   "p-2 rounded-lg",
                   location === item.href ? "bg-primary/10 text-primary" : "text-muted-foreground"
                 )}>
