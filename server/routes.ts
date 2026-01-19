@@ -42,29 +42,9 @@ export async function registerRoutes(
     res.json(files);
   });
 
-  // Upload a file
+  // Upload a file - Restricted to local requests or specific admin logic (simplified for now: disabled)
   app.post(api.files.upload.path, upload.single('file'), async (req, res) => {
-    try {
-      if (!req.file) {
-        return res.status(400).json({ message: "No file uploaded" });
-      }
-
-      const category = req.body.category || 'document';
-      
-      const fileData = {
-        fileName: req.file.filename,
-        originalName: req.file.originalname,
-        mimeType: req.file.mimetype,
-        size: req.file.size,
-        category: category,
-      };
-
-      const newFile = await storage.createFile(fileData);
-      res.status(201).json(newFile);
-    } catch (error) {
-      console.error('Upload error:', error);
-      res.status(500).json({ message: "Upload failed" });
-    }
+    return res.status(403).json({ message: "Uploads are disabled on this instance. Please sync files locally on the server host." });
   });
 
   // Download a file

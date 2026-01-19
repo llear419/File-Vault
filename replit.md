@@ -2,7 +2,7 @@
 
 ## Overview
 
-FlyingStudio22 is a file storage and management application that allows users to upload, view, download, and delete files. The application has two main sections: a photo gallery (Home) and a document manager (Drive X). Files are stored on the server filesystem with metadata tracked in a PostgreSQL database.
+FlyingStudio22 is a file storage and management application that allows users to view and download files hosted on a local server. The application has two main sections: a photo gallery (Home) and a document manager (Drive X). Uploads are disabled for public traffic; files are managed directly on the server filesystem with metadata tracked in a PostgreSQL database.
 
 ## User Preferences
 

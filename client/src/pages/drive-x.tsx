@@ -16,12 +16,8 @@ export default function DriveX() {
               Drive X
             </h1>
             <p className="text-muted-foreground mt-2">
-              Secure storage for all your important documents.
+              Browse and download files directly from the FlyingStudio22 vault.
             </p>
-          </div>
-          
-          <div className="w-full md:w-auto">
-             <FileUploadZone category="document" compact />
           </div>
         </header>
 
