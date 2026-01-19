@@ -60,8 +60,8 @@ npm run build
 pm2 start dist/index.cjs --name "flyingstudio"
 ```
 
-## 4. Automatic Updates (GitHub Hooks)
-To update automatically when you push to GitHub, you can use a simple script or a GitHub Action to SSH into your Kamatera server and run:
-```bash
-cd FlyingStudio22 && git pull && npm install && npm run build && pm2 restart flyingstudio
-```
+## 5. Discord Configuration
+When moving to Kamatera, you must update your Discord Developer App:
+1. Go to **OAuth2** -> **General**.
+2. Add a new Redirect URI: `https://<your-kamatera-ip-or-domain>/api/auth/discord/callback`.
+3. Ensure this matches the `DISCORD_CLIENT_ID` and `DISCORD_CLIENT_SECRET` you set in your `.env` file.
