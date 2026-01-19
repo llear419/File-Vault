@@ -1,5 +1,5 @@
 
-import { files, type File, type InsertFile } from "@shared/schema";
+import { files, users, type File, type InsertFile, type User, type InsertUser } from "@shared/schema";
 import { db } from "./db";
 import { eq } from "drizzle-orm";
 
@@ -8,6 +8,11 @@ export interface IStorage {
   getFile(id: number): Promise<File | undefined>;
   createFile(file: InsertFile): Promise<File>;
   deleteFile(id: number): Promise<void>;
+  // User operations
+  getUser(id: number): Promise<User | undefined>;
+  getUserByDiscordId(discordId: string): Promise<User | undefined>;
+  createUser(user: InsertUser): Promise<User>;
+  updateUser(id: number, user: Partial<InsertUser>): Promise<User>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -30,6 +35,26 @@ export class DatabaseStorage implements IStorage {
 
   async deleteFile(id: number): Promise<void> {
     await db.delete(files).where(eq(files.id, id));
+  }
+
+  async getUser(id: number): Promise<User | undefined> {
+    const [user] = await db.select().from(users).where(eq(users.id, id));
+    return user;
+  }
+
+  async getUserByDiscordId(discordId: string): Promise<User | undefined> {
+    const [user] = await db.select().from(users).where(eq(users.discordId, discordId));
+    return user;
+  }
+
+  async createUser(insertUser: InsertUser): Promise<User> {
+    const [user] = await db.insert(users).values(insertUser).returning();
+    return user;
+  }
+
+  async updateUser(id: number, updatedUser: Partial<InsertUser>): Promise<User> {
+    const [user] = await db.update(users).set(updatedUser).where(eq(users.id, id)).returning();
+    return user;
   }
 }
 

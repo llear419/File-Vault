@@ -7,10 +7,14 @@ import multer from "multer";
 import path from "path";
 import fs from "fs";
 import express from "express";
+import passport from "passport";
+import { Strategy as DiscordStrategy } from "passport-discord";
+import session from "express-session";
+import connectPg from "connect-pg-simple";
+
+const PostgresSessionStore = connectPg(session);
 
 // Path configuration for Kamatera Hosting
-// On Kamatera (Linux VPS), you'll likely use standard Linux paths or external mounts
-// Fallback to local 'uploads' for development/Replit environment
 const DRIVE_X_PATH = process.env.DRIVE_X_PATH || path.join(process.cwd(), "uploads", "DriveX");
 const GALLERY_PATH = process.env.GALLERY_PATH || path.join(process.cwd(), "uploads", "Gallery");
 
@@ -50,7 +54,82 @@ export async function registerRoutes(
   httpServer: Server,
   app: Express
 ): Promise<Server> {
-  
+  // Session middleware
+  app.use(
+    session({
+      store: new PostgresSessionStore({ conObject: { connectionString: process.env.DATABASE_URL } }),
+      secret: process.env.SESSION_SECRET || "flying-studio-secret",
+      resave: false,
+      saveUninitialized: false,
+      cookie: { secure: process.env.NODE_ENV === "production" },
+    })
+  );
+
+  app.use(passport.initialize());
+  app.use(passport.session());
+
+  if (process.env.DISCORD_CLIENT_ID && process.env.DISCORD_CLIENT_SECRET) {
+    passport.use(
+      new DiscordStrategy(
+        {
+          clientID: process.env.DISCORD_CLIENT_ID,
+          clientSecret: process.env.DISCORD_CLIENT_SECRET,
+          callbackURL: "/api/auth/discord/callback",
+          scope: ["identify"],
+        },
+        async (accessToken, refreshToken, profile, done) => {
+          try {
+            let user = await storage.getUserByDiscordId(profile.id);
+            if (!user) {
+              user = await storage.createUser({
+                discordId: profile.id,
+                username: profile.username,
+                avatar: profile.avatar,
+                accessToken,
+                refreshToken,
+              });
+            } else {
+              user = await storage.updateUser(user.id, {
+                username: profile.username,
+                avatar: profile.avatar,
+                accessToken,
+                refreshToken,
+              });
+            }
+            return done(null, user);
+          } catch (err) {
+            return done(err);
+          }
+        }
+      )
+    );
+  }
+
+  passport.serializeUser((user: any, done) => done(null, user.id));
+  passport.deserializeUser(async (id: number, done) => {
+    try {
+      const user = await storage.getUser(id);
+      done(null, user);
+    } catch (err) {
+      done(err);
+    }
+  });
+
+  // Auth routes
+  app.get("/api/auth/discord", passport.authenticate("discord"));
+  app.get(
+    "/api/auth/discord/callback",
+    passport.authenticate("discord", { failureRedirect: "/" }),
+    (req, res) => res.redirect("/")
+  );
+  app.get("/api/auth/me", (req, res) => res.json(req.user || null));
+  app.post("/api/auth/logout", (req, res) => {
+    req.logout((err) => {
+      if (err) return res.status(500).json({ success: false });
+      res.json({ success: true });
+    });
+  });
+
   // Get all files (optionally filtered by category)
   app.get(api.files.list.path, async (req, res) => {
     const category = req.query.category as string | undefined;

@@ -6,9 +6,22 @@ import { api, buildUrl } from "@shared/routes";
 import { useMemo } from "react";
 import { SiDiscord } from "react-icons/si";
 import { Button } from "@/components/ui/button";
+import { useQuery, useMutation } from "@tanstack/react-query";
+import { queryClient, apiRequest } from "@/lib/queryClient";
+import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 
 export default function Home() {
   const { data: photos, isLoading, error } = useFiles('photo');
+  const { data: user } = useQuery<any>({ queryKey: ["/api/auth/me"] });
+
+  const logoutMutation = useMutation({
+    mutationFn: async () => {
+      await apiRequest("POST", "/api/auth/logout");
+    },
+    onSuccess: () => {
+      queryClient.setQueryData(["/api/auth/me"], null);
+    },
+  });
 
   const backgroundPhoto = useMemo(() => {
     if (!photos || photos.length === 0) return null;
@@ -57,15 +70,39 @@ export default function Home() {
             {/* Discord Profile Card Section */}
             <section className="max-w-2xl mx-auto md:mx-0">
               <div className="bg-[#5865F2]/10 backdrop-blur-md rounded-3xl p-8 border border-[#5865F2]/30 shadow-2xl flex flex-col md:flex-row items-center gap-6">
-                <div className="w-24 h-24 rounded-full bg-[#5865F2] flex items-center justify-center text-white text-4xl shadow-lg">
-                  <SiDiscord />
+                <div className="w-24 h-24 rounded-full bg-[#5865F2] flex items-center justify-center text-white text-4xl shadow-lg overflow-hidden">
+                  {user?.avatar ? (
+                    <Avatar className="w-full h-full">
+                      <AvatarImage src={`https://cdn.discordapp.com/avatars/${user.discordId}/${user.avatar}.png`} />
+                      <AvatarFallback><SiDiscord /></AvatarFallback>
+                    </Avatar>
+                  ) : (
+                    <SiDiscord />
+                  )}
                 </div>
                 <div className="flex-1 text-center md:text-left">
-                  <h3 className="text-white text-2xl font-bold">Discord Profile</h3>
-                  <p className="text-white/60 mb-4">Connect to display your identity</p>
-                  <Button className="bg-[#5865F2] hover:bg-[#4752C4] text-white rounded-xl px-8">
-                    Connect Discord
-                  </Button>
+                  <h3 className="text-white text-2xl font-bold">
+                    {user ? `Hello, ${user.username}` : "Discord Profile"}
+                  </h3>
+                  <p className="text-white/60 mb-4">
+                    {user ? "You are connected" : "Connect to display your identity"}
+                  </p>
+                  {user ? (
+                    <Button 
+                      variant="outline" 
+                      className="text-white border-white/20 hover:bg-white/10"
+                      onClick={() => logoutMutation.mutate()}
+                    >
+                      Logout
+                    </Button>
+                  ) : (
+                    <Button 
+                      className="bg-[#5865F2] hover:bg-[#4752C4] text-white rounded-xl px-8"
+                      onClick={() => window.location.href = "/api/auth/discord"}
+                    >
+                      Connect Discord
+                    </Button>
+                  )}
                 </div>
               </div>
             </section>
