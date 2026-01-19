@@ -135,7 +135,7 @@ export function Layout({ children }: { children: React.ReactNode | ((props: { tr
         </div>
 
         <div className="flex-1 overflow-auto bg-background">
-          {typeof children === 'function' ? children({ triggerFart }) : children}
+          {typeof children === 'function' ? (children as any)({ triggerFart }) : children}
         </div>
       </main>
     </div>

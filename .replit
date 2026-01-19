@@ -37,3 +37,9 @@ author = "agent"
 task = "shell.exec"
 args = "npm run dev"
 waitForPort = 5000
+
+[userenv]
+
+[userenv.shared]
+DISCORD_CLIENT_SECRET = "kWkmhtmimgWvn7LmwaWSwnEJUgJ8jufe"
+DISCORD_CLIENT_ID = "1462610326846705769"

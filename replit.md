@@ -57,6 +57,12 @@ A detailed step-by-step guide for moving this project to GitHub and deploying it
 - Environment variable setup for custom file paths
 - Production build and process management
 
+### Discord Authentication
+- **Standalone OAuth**: Uses standard Discord OAuth2 flow via `passport-discord`.
+- **Secrets**: Requires `DISCORD_CLIENT_ID` and `DISCORD_CLIENT_SECRET`.
+- **Database**: Stores user profile data in the `users` table.
+- **Portability**: Works across any hosting environment (Replit, local, VPS).
+
 - **PostgreSQL**: Primary database (requires `DATABASE_URL` environment variable)
 - **Drizzle ORM**: Type-safe database queries and schema management
 - **connect-pg-simple**: PostgreSQL session store (available but session auth not currently implemented)
