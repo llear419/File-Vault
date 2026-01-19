@@ -38,10 +38,22 @@ export default function Home() {
         <div className="container mx-auto max-w-7xl px-4 py-8 md:px-8 space-y-24 animate-enter relative z-10">
           <header className="flex flex-col md:flex-row md:items-center justify-between gap-4 py-32">
             <div className="text-center md:text-left w-full space-y-6">
-              <h1 className="text-5xl md:text-8xl font-display font-bold tracking-tight drop-shadow-lg text-gradient">
+              <h1 
+                className="text-5xl md:text-8xl font-display font-bold tracking-tight drop-shadow-lg text-gradient cursor-pointer active:scale-95 transition-transform"
+                onClick={() => {
+                  const audio = new Audio('/fart.mp3');
+                  audio.play();
+                }}
+              >
                 FlyingStudio22
               </h1>
-              <p className="text-white/80 text-xl md:text-3xl font-light max-w-2xl mx-auto md:mx-0">
+              <p 
+                className="text-white/80 text-xl md:text-3xl font-light max-w-2xl mx-auto md:mx-0 cursor-pointer active:opacity-60 transition-all"
+                onClick={() => {
+                  const audio = new Audio('/fart.mp3');
+                  audio.play();
+                }}
+              >
                 What if the real Epstein files are the friends we made along the way.
               </p>
             </div>
