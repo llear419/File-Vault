@@ -2,9 +2,39 @@ import { Link, useLocation } from "wouter";
 import { cn } from "@/lib/utils";
 import { Image, HardDrive, LayoutGrid } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { useState, useEffect, useRef } from "react";
+import { AnimatePresence, motion } from "framer-motion";
 
-export function Layout({ children }: { children: React.ReactNode }) {
+export function Layout({ children }: { children: React.ReactNode | ((props: { triggerFart: () => void }) => React.ReactNode) }) {
   const [location] = useLocation();
+  const [fartCount, setFartCount] = useState(0);
+  const [showWarning, setShowWarning] = useState(false);
+  const warningTimerRef = useRef<NodeJS.Timeout | null>(null);
+
+  const triggerFart = () => {
+    const audio = new Audio('/fart.mp3');
+    audio.play();
+    
+    setFartCount(prev => {
+      const nextCount = prev + 1;
+      if (nextCount >= 10) {
+        setShowWarning(true);
+        
+        // Clear existing timer to prevent overlay/conflict
+        if (warningTimerRef.current) {
+          clearTimeout(warningTimerRef.current);
+        }
+        
+        // Hide message after 30 seconds and reset count
+        warningTimerRef.current = setTimeout(() => {
+          setShowWarning(false);
+        }, 30000);
+        
+        return 0; // Reset for next 10 clicks
+      }
+      return nextCount;
+    });
+  };
 
   const playClick = () => {
     const audio = new Audio('/click.mp3');
@@ -17,16 +47,28 @@ export function Layout({ children }: { children: React.ReactNode }) {
   ];
 
   return (
-    <div className="flex h-screen bg-background overflow-hidden">
+    <div className="flex h-screen bg-background overflow-hidden relative">
+      {/* Spam Warning Message */}
+      <AnimatePresence mode="wait">
+        {showWarning && (
+          <motion.div
+            key="spam-warning"
+            initial={{ opacity: 0, y: -50 }}
+            animate={{ opacity: 1, y: 20 }}
+            exit={{ opacity: 0, y: -50 }}
+            className="fixed top-0 left-1/2 -translate-x-1/2 z-[100] bg-destructive text-destructive-foreground px-6 py-3 rounded-full shadow-lg font-bold border-2 border-primary/20"
+          >
+            You've pressed it enough! STOP!
+          </motion.div>
+        )}
+      </AnimatePresence>
+
       {/* Sidebar */}
       <aside className="w-64 border-r border-border bg-card hidden md:flex flex-col">
         <div className="p-6">
           <h1 
             className="text-2xl font-bold flex items-center gap-2 text-primary cursor-pointer active:scale-95 transition-transform"
-            onClick={() => {
-              const audio = new Audio('/fart.mp3');
-              audio.play();
-            }}
+            onClick={triggerFart}
           >
             <LayoutGrid className="w-8 h-8" />
             <span className="text-gradient">FlyingStudio22</span>
@@ -59,10 +101,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
             size="icon" 
             variant="ghost" 
             className="w-12 h-12 rounded-full hover:bg-primary/10 transition-all active:scale-90"
-            onClick={() => {
-              const audio = new Audio('/fart.mp3');
-              audio.play();
-            }}
+            onClick={triggerFart}
           >
             <div className="w-6 h-6 rounded-full bg-gradient-to-r from-[#00ced1] to-[#ff8c00] opacity-50" />
           </Button>
@@ -75,10 +114,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
         <div className="md:hidden h-16 border-b border-border flex items-center justify-between px-4 bg-card">
           <h1 
             className="text-lg font-bold text-gradient cursor-pointer active:scale-95 transition-transform"
-            onClick={() => {
-              const audio = new Audio('/fart.mp3');
-              audio.play();
-            }}
+            onClick={triggerFart}
           >
             FlyingStudio22
           </h1>
@@ -99,7 +135,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
         </div>
 
         <div className="flex-1 overflow-auto bg-background">
-          {children}
+          {typeof children === 'function' ? children({ triggerFart }) : children}
         </div>
       </main>
     </div>
